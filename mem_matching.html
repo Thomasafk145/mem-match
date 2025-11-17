@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Card Match Game (12 Pairs)</title>
+    <style>
+      body {
+        text-align: center;
+        font-family: "Comic Sans MS";
+        background: darkred;
+      }
+      #controls {
+        margin-top: 15px;
+      }
+      button {
+        padding: 8px 15px;
+        margin: 5px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+        border-radius: 5px;
+      }
+
+      /* Changed only this line — now 6 columns (4 rows for 24 cards total) */
+      #board {
+        display: grid;
+        grid-template-columns: repeat(6, 100px);
+        gap: 10px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .card {
+        width: 100px;
+        height: 100px;
+        background-image: url("card_back.png");
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: auto;
+        cursor: pointer;
+        border-radius: 6px;
+      }
+      .card img {
+        width: 100%;
+        height: 100%;
+        display: none;
+        border-radius: 6px;
+      }
+      .flipped img {
+        display: block;
+      }
+      .matched {
+        pointer-events: none;
+        opacity: 0.5;
+      }
+      #stats {
+        margin-top: 15px;
+        font-size: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Card Match</h1>
+
+    <div id="controls">
+      <button onclick="startGame()">Start</button>
+      <button onclick="stopGame()">Stop</button>
+    </div>
+
+    <div id="stats">
+      Attempts: <span id="attempts">0</span> | Matches:
+      <span id="matches">0</span> | Accuracy: <span id="accuracy">0%</span> |
+      Time: <span id="time">0</span>
+    </div>
+
+    <div id="board"></div>
+
+    <script>
+      const images = [
+        "pair1.png",
+        "pair2.png",
+        "pair3.png",
+        "pair4.png",
+        "pair5.png",
+        "pair6.png",
+        "pair7.png",
+        "pair8.png",
+        "pair9.png",
+        "pair10.png",
+        "pair11.png",
+        "pair12.png",
+      ];
+      const board = document.getElementById("board");
+      let cards = [];
+      let flipped = [];
+      let matches = 0;
+      let attempts = 0;
+      let gameStarted = false;
+      function startGame() {
+        secs = 0;
+        board.innerHTML = "";
+        flipped = [];
+        matches = 0;
+        attempts = 0;
+        updateStats();
+        gameStarted = true;
+        stopTimer();
+        startTimer();
+        cards = [...images, ...images].sort(() => Math.random() - 0.5);
+        cards.forEach((src) => {
+          const c = document.createElement("div");
+          c.className = "card";
+          c.innerHTML = `<img src="${src}">`;
+          c.onclick = () => flip(c);
+          board.appendChild(c);
+        });
+      }
+
+      let timer = null;
+      let secs = 0;
+
+      function startTimer() {
+        secs = 0;
+        document.getElementById("time").textContent = `${secs} seconds`;
+        timer = setInterval(() => {
+          secs++;
+          document.getElementById("time").textContent = `${secs} seconds`;
+        }, 1000);
+      }
+
+      function stopTimer() {
+        clearInterval(timer);
+        timer = null;
+      }
+      function stopGame() {
+        gameStarted = false;
+        board.innerHTML = "";
+        flipped = [];
+        matches = 0;
+        attempts = 0;
+        secs = 0;
+        updateStats();
+        stopTimer();
+      }
+
+      function flip(card) {
+        if (
+          !gameStarted ||
+          flipped.length === 2 ||
+          card.classList.contains("flipped")
+        ) {
+          return;
+        }
+
+        card.classList.add("flipped");
+        flipped.push(card);
+        if (flipped.length === 2) setTimeout(check, 700);
+      }
+
+      function check() {
+        let [a, b] = flipped;
+        attempts++;
+        if (a.querySelector("img").src === b.querySelector("img").src) {
+          matches++;
+          a.classList.add("matched");
+          b.classList.add("matched");
+        } else {
+          a.classList.remove("flipped");
+          b.classList.remove("flipped");
+        }
+        flipped = [];
+        updateStats();
+
+        if (matches === images.length) {
+          setTimeout(() => {
+            alert(`You Win! 🎉 and it only took ${secs} seconds`);
+          }, 200);
+          gameStarted = false;
+        }
+      }
+
+      function updateStats() {
+        document.getElementById("attempts").textContent = attempts;
+        document.getElementById("matches").textContent = matches;
+        const acc = attempts ? ((matches / attempts) * 100).toFixed(0) : 0;
+        document.getElementById("accuracy").textContent = acc + "%";
+      }
+    </script>
+  </body>
+</html>
