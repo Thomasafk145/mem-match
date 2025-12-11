@@ -96,6 +96,27 @@
       let matches = 0;
       let attempts = 0;
       let gameStarted = false;
+      const currentUrl = window.location.href;
+      document.addEventListener("keydown", (event) => {
+        if (!currentUrl.includes("imacheater")) return;
+        if (event.key === "r") {
+          console.log("Cheat activated!");
+          document.querySelectorAll(".card").forEach((card) => {
+            card.classList.add("flipped");
+          });
+          setTimeout(() => {
+            document.querySelectorAll(".card").forEach((card) => {
+              if (
+                !card.classList.contains("matched") &&
+                !flipped.includes(card) // <-- correct check
+              ) {
+                card.classList.remove("flipped");
+              }
+            });
+          }, 1000);
+        }
+      });
+
       function startGame() {
         secs = 0;
         board.innerHTML = "";
@@ -110,7 +131,7 @@
         cards.forEach((src) => {
           const c = document.createElement("div");
           c.className = "card";
-          c.innerHTML = `<img src="${src}">`;
+          c.innerHTML = `<img src="${src}" class="card img">`;
           c.onclick = () => flip(c);
           board.appendChild(c);
         });
@@ -118,12 +139,14 @@
 
       let timer = null;
       let secs = 0;
+      let showCards = null;
 
       function startTimer() {
         secs = 0;
         document.getElementById("time").textContent = `${secs} seconds`;
         timer = setInterval(() => {
           secs++;
+          // cheater();
           document.getElementById("time").textContent = `${secs} seconds`;
         }, 1000);
       }
