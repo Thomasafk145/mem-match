@@ -57,6 +57,10 @@
         margin-top: 15px;
         font-size: 18px;
       }
+      .card.special-back {
+        background-image: url("special_card_back.jpg");
+        background-size: cover;
+      }
     </style>
   </head>
   <body>
@@ -90,17 +94,33 @@
         "pair11.png",
         "pair12.png",
       ];
+      const images2 = [
+        "plane1.png",
+        "plane2.png",
+        "plane3.png",
+        "plane4.png",
+        "plane5.png",
+        "plane6.png",
+        "plane7.png",
+        "plane8.png",
+        "plane9.png",
+        "plane10.png",
+        "plane11.png",
+        "pair12.png",
+      ];
       const board = document.getElementById("board");
       let cards = [];
       let flipped = [];
       let matches = 0;
       let attempts = 0;
+      let timesCheated = 0;
       let gameStarted = false;
       const currentUrl = window.location.href;
-      document.addEventListener("keydown", (event) => {
+      function cheats(event) {
         if (!currentUrl.includes("imacheater")) return;
         if (event.key === "r") {
-          console.log("Cheat activated!");
+          timesCheated++;
+          updateStats();
           document.querySelectorAll(".card").forEach((card) => {
             card.classList.add("flipped");
           });
@@ -108,33 +128,52 @@
             document.querySelectorAll(".card").forEach((card) => {
               if (
                 !card.classList.contains("matched") &&
-                !flipped.includes(card) // <-- correct check
+                !flipped.includes(card)
               ) {
                 card.classList.remove("flipped");
               }
             });
           }, 1000);
+          if (timesCheated >= 2001) {
+            cards = [];
+            board.innerHTML = "";
+            cards = [...images2, ...images2].sort(() => Math.random() - 0.5);
+            cards.forEach((src) => {
+              const c = document.createElement("div");
+              c.className = "card";
+              c.innerHTML = `<img src="${src}" class="img">`;
+              c.onclick = () => flip(c);
+              board.appendChild(c);
+            });
+            document.querySelectorAll(".card").forEach((card) => {
+              card.classList.add("special-back");
+            });
+          }
         }
-      });
+      }
 
       function startGame() {
+        document.addEventListener("keydown", cheats);
         secs = 0;
         board.innerHTML = "";
         flipped = [];
         matches = 0;
         attempts = 0;
+        timesCheated = 0;
         updateStats();
         gameStarted = true;
         stopTimer();
         startTimer();
-        cards = [...images, ...images].sort(() => Math.random() - 0.5);
-        cards.forEach((src) => {
-          const c = document.createElement("div");
-          c.className = "card";
-          c.innerHTML = `<img src="${src}" class="card img">`;
-          c.onclick = () => flip(c);
-          board.appendChild(c);
-        });
+        if (cards == [] || timesCheated < 2001) {
+          cards = [...images, ...images].sort(() => Math.random() - 0.5);
+          cards.forEach((src) => {
+            const c = document.createElement("div");
+            c.className = "card";
+            c.innerHTML = `<img src="${src}" class="img">`;
+            c.onclick = () => flip(c);
+            board.appendChild(c);
+          });
+        }
       }
 
       let timer = null;
@@ -146,7 +185,6 @@
         document.getElementById("time").textContent = `${secs} seconds`;
         timer = setInterval(() => {
           secs++;
-          // cheater();
           document.getElementById("time").textContent = `${secs} seconds`;
         }, 1000);
       }
@@ -157,10 +195,12 @@
       }
       function stopGame() {
         gameStarted = false;
+        document.removeEventListener("keydown", cheats);
         board.innerHTML = "";
         flipped = [];
         matches = 0;
         attempts = 0;
+        timesCheated = 0;
         secs = 0;
         updateStats();
         stopTimer();
@@ -207,6 +247,13 @@
         document.getElementById("matches").textContent = matches;
         const acc = attempts ? ((matches / attempts) * 100).toFixed(0) : 0;
         document.getElementById("accuracy").textContent = acc + "%";
+        if (currentUrl.includes("imacheater")) {
+          const stats = document.getElementById("stats");
+          if (!stats.innerHTML.includes("Cheat Count")) {
+            stats.innerHTML += ` | Cheat Count: <span id="timesCheated">0</span>`;
+          }
+          document.getElementById("timesCheated").textContent = timesCheated;
+        }
       }
     </script>
   </body>
